@@ -166,6 +166,12 @@
   mask-image: url("icons/brewers_glove.svg") !important;
 }
 
+/* Page 4 Button Icon: comic_speech_bubble.svg */
+.MMM-page-indicator .indicator.page-4::before {
+  -webkit-mask-image: url("icons/comic_speech_bubble.svg") !important;
+  mask-image: url("icons/comic_speech_bubble.svg") !important;
+}
+
 /* Inactive Icon Line Color: White */
 .MMM-page-indicator .indicator:not(.active-page)::before {
   background-color: #ffffff !important;

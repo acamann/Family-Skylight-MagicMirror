@@ -59,7 +59,8 @@ let config = {
           ["MMM-CalendarExt3Journal"], // 4-Day Calendar View
           ["MMM-CalendarExt3"], // full month calendar
           ["MMM-AnyLists"], // kids' AnyList todo lists
-          ["MMM-MLBPlayoffs"] // live MLB playoffs bracket
+          ["MMM-MLBPlayoffs"], // live MLB playoffs bracket
+          ["MMM-DailyComics"] // daily comic strip
         ],
         fixed: [
           "MMM-page-indicator", // Or your touch navigation module, set to 'top_right'
@@ -75,7 +76,7 @@ let config = {
       module: 'MMM-page-indicator',
       position: 'top_right',
       config: {
-        pages: 4,
+        pages: 5,
         activeBright: true,
         showPageNumberOnHover: false
       }
@@ -202,6 +203,13 @@ let config = {
         staticWeek: false,
         dayIndex: 0,
         days: 5,
+        // Locale week settings, set explicitly (Sunday-first week, week containing
+        // Jan 1, Sat+Sun weekend). The module auto-fills these from Intl week info,
+        // which is unavailable in some runtimes — an empty/invalid value there left the
+        // week view without events rendering. Explicit values override the auto-fill.
+        firstDayOfWeek: 0,
+        minimalDaysOfNewYear: 1,
+        weekends: [0, 6],
         calendarSet: [], // Leave empty to pull from all default calendars
         // NOTE: this module has no fontSize/eventHeight options — it sizes its
         // type from its own em chain. Calendar typography is controlled in
@@ -256,6 +264,19 @@ let config = {
         season: 2026,
         updateInterval: 60 * 60 * 1000, // refresh hourly
         liveInterval: 15 * 60 * 1000 // every 15 min while a game is in progress
+      }
+    },
+    {
+      module: "MMM-DailyComics",
+      position: "fullscreen_below",
+      config: {
+        animationSpeed: 0,
+        updateInterval: 12 * 60 * 60 * 1000, // refresh every 12 hours
+        feeds: [
+          { title: "Peanuts", url: "${COMIC_DAILY_STRIP}" }
+        ],
+        showTitle: true,
+        showDate: false
       }
     },
     {
