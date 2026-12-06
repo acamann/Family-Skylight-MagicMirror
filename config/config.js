@@ -282,9 +282,9 @@ let config = {
         columns: 2, // strip columns in the Funny Papers grid
         updateInterval: 12 * 60 * 60 * 1000, // refresh every 12 hours
         feeds: [
-          { title: "Peanuts", url: "${COMIC_DAILY_STRIP}" },
-          { title: "Calvin & Hobbes", url: "${COMIC_CALVIN_AND_HOBBES}" },
           { title: "FoxTrot", url: "${COMIC_FOXTROT}", showTitle: false },
+          { title: "Calvin & Hobbes", url: "${COMIC_CALVIN_AND_HOBBES}" },
+          { title: "Peanuts", url: "${COMIC_DAILY_STRIP}" },
           { title: "xkcd", url: "${COMIC_XKCD}" }
         ],
         showTitle: true,
