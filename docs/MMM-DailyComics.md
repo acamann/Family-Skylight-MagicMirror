@@ -2,16 +2,18 @@
 
 ## Overview
 
-`MMM-DailyComics` is a MagicMirror² module that displays the **latest available
-daily comic strip** from a configured RSS feed. v1 renders **one feed** as a
-single full-panel tile.
+`MMM-DailyComics` is a MagicMirror² module that displays **The Funny Papers**:
+the latest available daily comic strip from **any number of configured RSS
+feeds**, laid out like a newspaper comics page.
 
-The module is built tile-oriented from the start so a later version can show up
-to four feeds in a 2×2 grid without reworking the data flow or DOM structure.
+Each feed renders as its own tile in a configurable multi-column CSS grid
+(`columns`, default 2). Every tile shows its own nameplate above its strip, and
+the grid scrolls vertically when the page is taller than the panel.
 
 RSS feeds are cross-origin, so the front end never fetches them directly:
-`node_helper.js` fetches and parses the feed, then pushes a plain record over the
-MagicMirror socket. The front end never receives raw feed HTML.
+`node_helper.js` fetches and parses each feed independently, then pushes a plain
+record per feed over the MagicMirror socket. The front end never receives raw
+feed HTML.
 
 ## Context (this repository)
 
@@ -28,24 +30,31 @@ MagicMirror socket. The front end never receives raw feed HTML.
 
 ## Goals
 
-- [ ] Show the latest available strip from one RSS feed, full-panel, with the
-      comic's title.
+- [ ] Show the latest available strip from every configured RSS feed, each in
+      its own tile with its own name.
+- [ ] Newspaper-style layout: fixed header, then a scrollable grid with a
+      configurable number of columns (default 2).
+- [ ] Handle variable strip heights naturally (wide weekday strips, tall
+      Sunday strips) with no cropping or stretching.
 - [ ] Work with common comic-feed shapes: RSS 2.0 (`enclosure`,
       `media:content`, `media:thumbnail`, `<img>` inside `description` /
       `content:encoded`) and Atom (`content` / `summary` containing `<img>`).
 - [ ] Refresh automatically every 12 hours by default.
-- [ ] Keep the last good strip visible when a refresh fails, with a subtle
-      stale indicator.
+- [ ] Keep each feed's last good strip visible when its refresh fails, with a
+      subtle per-tile stale indicator.
 - [ ] Match the dashboard's light, high-contrast styling.
 
-## Non-goals (v1)
+## Non-goals
 
-- 2×2 tiling / multiple feeds. The layout is reserved for it; see Future.
+- Tap-to-zoom / lightbox / reader view.
+- Older-strip archive or infinite scroll (only the latest strip per feed).
+- Per-feed refresh intervals, a settings/reorder UI, horizontal scrolling or a
+  carousel.
 - Image proxying or hotlink workarounds. Evaluate only if a real feed blocks
   direct image loading.
-- Tap-to-zoom / lightbox / reader view.
-- Persistence across MagicMirror restarts (in-memory cache only).
-- Multiple module instances (v1 assumes one).
+- Persistence of strips or scroll position across MagicMirror restarts
+  (in-memory only).
+- Multiple module instances.
 
 ## Configuration
 
@@ -55,9 +64,13 @@ MagicMirror socket. The front end never receives raw feed HTML.
   position: "fullscreen_below",
   config: {
     animationSpeed: 0,
-    updateInterval: 12 * 60 * 60 * 1000, // every 12 hours
+    header: "The Funny Papers",
+    columns: 2, // NEW: number of strip columns, default 2
+    updateInterval: 12 * 60 * 60 * 1000,
     feeds: [
-      { title: "Calvin & Hobbes", url: "${COMIC_DAILY_STRIP}" }
+      { title: "Peanuts", url: "${COMIC_DAILY_STRIP}" },
+      { title: "Another Comic", url: "${COMIC_ANOTHER}" }
+      // ...any number of feeds
     ]
   }
 }
@@ -66,34 +79,38 @@ MagicMirror socket. The front end never receives raw feed HTML.
 `config/config.env`:
 
 ```dotenv
-# RSS feed for MMM-DailyComics
+# RSS feeds for MMM-DailyComics
 COMIC_DAILY_STRIP=https://example.com/comic.rss
+COMIC_ANOTHER=https://example.com/another.rss
 ```
 
 ### Options
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `feeds` | `[]` | Array of `{ title?, url }`. **v1 uses exactly the first entry**; extra entries are ignored with a console warning. `title` overrides the feed's own title. |
+| `columns` | `2` | Number of strip columns. Must be a positive integer; invalid values (`0`, negative, non-numeric) fall back to `2`, fractional values are floored to at least `1`. Drives the grid via a CSS custom property. |
+| `feeds` | `[]` | **Any number** of `{ title?, url }` entries, each rendered as its own tile in config order. `title` overrides the feed's own title. |
 | `updateInterval` | `12 * 60 * 60 * 1000` | Milliseconds between refreshes. |
-| `header` | `""` | MagicMirror's built-in module header (e.g. `"Comics"`). Empty hides it. |
-| `showTitle` | `true` | Show the comic title bar inside the tile. |
-| `showDate` | `false` | Show the strip's publish date under the title. |
+| `header` | `""` (`"The Funny Papers"` in our deployed config) | Page header, rendered fixed above the scrolling strips. Empty hides it. |
+| `showTitle` | `true` | Show each strip's nameplate above its strip. |
+| `showDate` | `false` | Show the strip's publish date under its name. |
 | `animationSpeed` | `0` | MagicMirror's fade-in speed; `0` is instant. |
 
 ## Functional Requirements
 
 | # | Requirement |
 | --- | --- |
-| F1 | The helper fetches the configured feed on start and then every `updateInterval`. |
-| F2 | Parses RSS 2.0 and Atom, and selects the newest item by `pubDate` / `updated` / `dc:date`, falling back to the first item. Always show the latest available strip - never blank the tile just because it is not from today. |
+| F1 | The helper fetches every configured feed on start and then every `updateInterval`. |
+| F2 | Parses RSS 2.0 and Atom per feed, and selects the newest item by `pubDate` / `updated` / `dc:date`, falling back to the first item. Always show the latest available strip - never blank a tile just because it is not from today. |
 | F3 | Extracts the strip image in preference order: `<enclosure type="image/*">` → `media:content` → `media:thumbnail` → first `<img src>` in `content:encoded` / `description` / Atom `content`. |
 | F4 | Resolves relative image URLs against the feed URL and accepts only `http:` / `https:`. |
-| F5 | Sends `COMIC_DATA { updatedAt, comic: { title, imageUrl, link, date } }` to the front end. |
-| F6 | On fetch/parse failure sends `COMIC_ERROR` with a human-readable message, keeps the last good comic visible (if any), and marks it stale. |
+| F5 | Sends per-feed `COMIC_DATA { feedIndex, updatedAt, comic: { title, itemTitle, imageUrl, link, date } }` to the front end. |
+| F6 | On fetch/parse failure sends per-feed `COMIC_ERROR { feedIndex, message, comic }`, keeps that feed's last good comic visible (if any), and marks it stale. One feed's failure never blocks or blanks the others. |
 | F7 | If an item has no extractable image, show the item's title as text instead of a broken image. |
-| F8 | Client-side image load failure shows "Comic unavailable" in the tile. |
+| F8 | Client-side image load failure shows "Comic unavailable" in that tile only. |
 | F9 | Never inject feed HTML into the page: build DOM with `textContent` and a validated `img.src` only. |
+| F10 | Render tiles in config order regardless of the order in which feeds finish loading. |
+| F11 | A missing/invalid feed URL (including an unsubstituted `${...}`) surfaces as that tile's error state, not a global failure or crash. |
 
 ## Technical Requirements
 
@@ -101,24 +118,33 @@ COMIC_DAILY_STRIP=https://example.com/comic.rss
 | --- | --- |
 | T1 | Uses Node 22 global `fetch` (no `node-fetch`), with a 15 s timeout, redirects allowed, and a descriptive `User-Agent`. |
 | T2 | Only runtime dependency: `fast-xml-parser` (no transitive dependencies). |
-| T3 | Socket notifications: `COMIC_INIT` → `COMIC_DATA` / `COMIC_ERROR`. |
+| T3 | Socket notifications: `COMIC_INIT` → per feed `COMIC_DATA` / `COMIC_ERROR`, each carrying `feedIndex`. |
 | T4 | Self-rescheduling `setTimeout` (not `setInterval`), cleared in `stop()`. |
-| T5 | Missing/invalid `feeds[0].url` surfaces as an error state, not a crash. |
-| T6 | Keeps the last successful result per feed in memory across failed refreshes. |
+| T5 | Missing/invalid feed URLs surface as per-tile error states, not crashes. |
+| T6 | Keeps the last successful result **per feed** in memory across failed refreshes. |
+| T7 | `parseFeed.js` is unchanged; the existing parser test suite stays green. |
 
 ## UI / Layout
 
-- Fills the workspace: `width: 100%; height: 100vh; box-sizing: border-box;
-  overflow: hidden` - no scrollbars.
-- One tile: title bar (title + optional date), then the image area.
-- Image: `max-width: 100%; max-height: 100%; object-fit: contain` so both wide
-  daily strips and taller Sunday strips fit.
-- Tile uses `min-width: 0; min-height: 0` inside the grid/flex layout so wide
-  images cannot blow out the panel.
-- `referrerpolicy="no-referrer"` on the image to reduce hotlink rejection.
-- States: loading, image, no-image fallback, error, stale (subtle label).
-- Grid is single-column for v1 but written so `repeat(2, 1fr)` gives the future
-  2×2 layout.
+- The module fills the workspace below the header: the outer wrapper is
+  `overflow: hidden`, the header is fixed, and only the strip grid scrolls
+  (`min-height: 0; overflow-y: auto; touch-action: pan-y`).
+- CSS grid: `grid-template-columns: repeat(var(--comic-columns), minmax(0, 1fr))`
+  with `align-items: start`, so each tile sizes to its content and rows are as
+  tall as their tallest tile.
+- Each tile: left-aligned nameplate (name + optional date), then the image.
+- Image: `width: 100%; height: auto` - natural aspect ratio, no cropping or
+  stretching.
+- Floating circular up/down arrow buttons hover over the strip area. The down
+  arrow shows only while content remains below the fold; the up arrow only
+  after scrolling down. Tapping scrolls about one viewport. Both hide when
+  everything fits. Buttons are real `<button type="button">` elements with
+  accessible labels and >= 44px touch targets.
+- Scroll position is preserved across re-renders (refresh timer, one feed
+  arriving after another).
+- `referrerpolicy="no-referrer"` on images to reduce hotlink rejection.
+- States per tile: loading, image, no-image fallback, error, stale (subtle
+  label).
 - Colors from `--theme-bg`, `--theme-text-primary`, `--theme-text-muted`,
   `--theme-border`.
 
@@ -126,9 +152,9 @@ COMIC_DAILY_STRIP=https://example.com/comic.rss
 
 ```
 modules/MMM-DailyComics/          (own git repo, master)
-├── MMM-DailyComics.js           # Module.register, DOM, socket handling
-├── node_helper.js               # fetch, parse, cache, schedule
-├── MMM-DailyComics.css          # panel, tile, states
+├── MMM-DailyComics.js           # Module.register, per-feed DOM, socket handling
+├── node_helper.js               # fetch all feeds, parse, per-feed cache, schedule
+├── MMM-DailyComics.css          # panel, scroll area, grid, tile, arrows, states
 ├── package.json                 # fast-xml-parser
 ├── README.md                    # install, config, options
 └── test/
@@ -138,36 +164,42 @@ modules/MMM-DailyComics/          (own git repo, master)
 
 ## Page Integration
 
-- Add `["MMM-DailyComics"]` to `MMM-pages.modules` (currently 4 pages → 5).
-- Bump `MMM-page-indicator.pages` from `4` to `5`.
-- Add the module entry to `config/config.js` (`fullscreen_below`) and
-  `COMIC_DAILY_STRIP` to `config/config.env`.
-- Update `AGENT.md`: page list ("Current pages (5)") and a Key Module Reference
-  entry.
+- `MMM-DailyComics` is page 5 of 5 in `MMM-pages.modules`.
+- `MMM-page-indicator.pages` stays `5`.
+- Add the module entry to `config/config.js` (`fullscreen_below`) and the
+  `COMIC_*` URLs to `config/config.env`.
+- Update `AGENT.md`: page list and the Key Module Reference entry.
 - Restart: `pm2 restart magicmirror` (module files are not watched).
 
 ## Acceptance Criteria
 
-- [ ] One real feed renders full-panel with its title, no scrolling or overflow.
-- [ ] The strip is the newest item in the feed.
-- [ ] A bad feed URL shows an error state in the panel without crashing MagicMirror.
-- [ ] After a good load, a subsequent failed refresh keeps the old strip visible
-      and marks it stale.
-- [ ] An image-URL 404 shows "Comic unavailable" instead of a broken-image icon.
-- [ ] RSS 2.0 and Atom fixtures both parse; raw feed HTML is never injected.
-- [ ] No feed URL is hardcoded in `config/config.js`.
-- [ ] The panel is reachable as page 5 and the nav dock shows five page dots.
-- [ ] No overlap with the right nav dock.
+- [ ] One feed still works (regression), now under "The Funny Papers".
+- [ ] 3+ feeds each render as their own tile in config order, with
+      left-aligned names directly above their strips.
+- [ ] `columns` defaults to 2; 1 and 3 re-lay the grid; invalid values fall
+      back to 2 without breaking the page.
+- [ ] Tall Sunday strips and short weekday strips render uncropped at natural
+      aspect ratio; rows are not forced to a uniform height.
+- [ ] When content overflows, swiping vertically scrolls only the strip area;
+      the header and sidebar nav stay fixed and fully visible.
+- [ ] The down arrow shows while content remains below the fold, hides at the
+      bottom, and scrolls down ~one viewport.
+- [ ] The up arrow appears only after scrolling down, hides at the top, and
+      scrolls up ~one viewport.
+- [ ] Neither arrow shows when everything fits.
+- [ ] Arrow visibility is correct after images load and after a refresh; a
+      refresh while scrolled down does not reset scroll to the top.
+- [ ] One bad feed leaves the others working; the bad tile keeps its last good
+      strip (stale) or shows its error.
+- [ ] One feed's image 404 shows "Comic unavailable" in that tile only.
+- [ ] Feed URLs remain `${...}` placeholders in `config.js`.
+- [ ] `npm test` in the module passes.
+- [ ] Verified manually on the mirror (1 feed, several feeds, bad feed,
+      `columns` 1/2/3, swipe + both arrows).
 
 ## Testing
 
 - Unit (`node:test` + fixtures): RSS 2.0 enclosure, Atom content `<img>`, CDATA
   description, relative image URL, item without image, malformed XML.
-- Manual: real feed, wrong URL, unreachable image, restart, page switching.
-
-## Future
-
-- Up to four feeds in a 2×2 grid (data model and DOM already tile-shaped).
-- Optional server-side image proxy if a chosen feed blocks hotlinking.
-- Persist the last good strip across restarts.
-- Tap a tile to open the strip's link in a lightbox.
+- Manual: several real feeds, wrong URL, unreachable image, columns values,
+  scrolling and arrows, page switching.
