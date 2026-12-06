@@ -284,7 +284,8 @@ let config = {
         feeds: [
           { title: "Peanuts", url: "${COMIC_DAILY_STRIP}" },
           { title: "Calvin & Hobbes", url: "${COMIC_CALVIN_AND_HOBBES}" },
-          { title: "FoxTrot", url: "${COMIC_FOXTROT}", showTitle: false }
+          { title: "FoxTrot", url: "${COMIC_FOXTROT}", showTitle: false },
+          { title: "xkcd", url: "${COMIC_XKCD}" }
         ],
         showTitle: true,
         showDate: false
