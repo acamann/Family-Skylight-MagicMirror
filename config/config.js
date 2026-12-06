@@ -143,6 +143,13 @@ let config = {
             color: "#9B8B78"
           },
 
+          // US holidays (Google Calendar, public ICS in config.env)
+          {
+            name: "Holidays",
+            url: "${CAL_HOLIDAYS}",
+            color: "#4CBB17" // kelly green
+          },
+
           // Daniel
           {
             name: "Daniel",
