@@ -68,7 +68,7 @@ feed HTML.
     columns: 2, // NEW: number of strip columns, default 2
     updateInterval: 12 * 60 * 60 * 1000,
     feeds: [
-      { title: "Peanuts", url: "${COMIC_DAILY_STRIP}" },
+      { title: "Peanuts", url: "${COMIC_PEANUTS}" },
       { title: "Another Comic", url: "${COMIC_ANOTHER}" }
       // ...any number of feeds
     ]
@@ -80,7 +80,7 @@ feed HTML.
 
 ```dotenv
 # RSS feeds for MMM-DailyComics
-COMIC_DAILY_STRIP=https://example.com/comic.rss
+COMIC_PEANUTS=https://example.com/comic.rss
 COMIC_ANOTHER=https://example.com/another.rss
 ```
 
