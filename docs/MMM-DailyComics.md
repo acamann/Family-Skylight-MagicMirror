@@ -89,10 +89,10 @@ COMIC_ANOTHER=https://example.com/another.rss
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `columns` | `2` | Number of strip columns. Must be a positive integer; invalid values (`0`, negative, non-numeric) fall back to `2`, fractional values are floored to at least `1`. Drives the grid via a CSS custom property. |
-| `feeds` | `[]` | **Any number** of `{ title?, url }` entries, each rendered as its own tile in config order. `title` overrides the feed's own title. |
+| `feeds` | `[]` | **Any number** of `{ title?, url, showTitle? }` entries, each rendered as its own tile in config order. `title` overrides the feed's own title; `showTitle: false` hides that tile's nameplate. |
 | `updateInterval` | `12 * 60 * 60 * 1000` | Milliseconds between refreshes. |
 | `header` | `""` (`"The Funny Papers"` in our deployed config) | Page header, rendered fixed above the scrolling strips. Empty hides it. |
-| `showTitle` | `true` | Show each strip's nameplate above its strip. |
+| `showTitle` | `true` | Show each strip's nameplate above its strip (per-feed `feeds[].showTitle` overrides this). |
 | `showDate` | `false` | Show the strip's publish date under its name. |
 | `animationSpeed` | `0` | MagicMirror's fade-in speed; `0` is instant. |
 
