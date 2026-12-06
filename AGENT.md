@@ -13,6 +13,10 @@
 - **Modules are not tracked in this repo**: `.gitignore` excludes `/modules/*`. Every module is a separate git clone with its own remote, and all of them live under `acamann/` on GitHub — our own modules (`MMM-AnyLists`, `MMM-ScreenSleep`, `MMM-MLBPlayoffs`, `MMM-Refresh`) as standalone repos on `master`. Nothing under `modules/` is committed here, so a fresh clone needs each module cloned separately.
 - **Watcher**: Server watch targets are set in `config/config.js` watching `css/main.css`, `config/config.js`, `config/config.env`, `config/custom.css`, and the other `config/*.css` files for hot reloading.
 
+## Issue Tracking
+- **Track issues in this (parent) repo by default** (`acamann/Family-Skylight-MagicMirror`), not in individual module repos. The dashboard is developed and deployed as one unit: most features span module code (in its own repo) plus parent changes (`config/config.js`, `config/config.env`, module PRDs in `docs/`), and a module-repo issue cannot track or close out the parent half. When implementing, land the code commit/PR in the module repo and link it from the parent issue. Example: the "Funny Papers" multi-feed comics feature is parent issue #4, even though most code changes land in `MMM-DailyComics`.
+- **Exception — module-only bugs**: a purely module-internal, deployment-agnostic defect that anyone installing that module standalone could hit (e.g. an RSS/Atom parser edge case in `MMM-DailyComics`) belongs in that module's own repo, where an outside user would look for it. If in doubt, file in the parent repo — household UX, anything touching `config/*` or the app shell, and anything spanning more than one module is always parent-repo work.
+
 ## UI & Layout Philosophy
 - **Layout Model**: Flexbox App Shell.
 - **Sidebar**: Right vertical dock (`top_right` region fixed at `--nav-sidebar-width`, `z-index: 9999`). Both the dock and its buttons size off `--nav-sidebar-width` / `--nav-icon-size` in `config/custom.css`.
