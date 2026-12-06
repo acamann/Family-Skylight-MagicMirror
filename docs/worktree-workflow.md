@@ -23,6 +23,12 @@ setup (installs, symlinks), which the scripts below absorb.
   the setup script — prefer upgrading via nvm when convenient).
 - Key-based SSH to the Pi under a local alias in `~/.ssh/config` (see
   `AGENT.md` → SSH). Record no endpoints/keys in this public repo.
+- **Execution policy:** the scripts live on the network-mounted primary
+  checkout, so PowerShell may refuse to run them ("not digitally signed").
+  Invoke scripts *from the primary checkout* per-invocation with
+  `powershell -ExecutionPolicy Bypass -File scripts\<name>.ps1 ...args`
+  (examples below use that form). Scripts run from inside a local-disk
+  worktree usually run directly, but the Bypass form is always safe.
 
 ## 1. Create the worktree
 
@@ -30,10 +36,10 @@ Run from the primary checkout:
 
 ```powershell
 # Config/docs-only change (modules symlinked read-only):
-scripts\new-worktree.ps1 -Slug holiday-calendar
+powershell -ExecutionPolicy Bypass -File scripts\new-worktree.ps1 -Slug holiday-calendar
 
 # Change that edits a module (that module gets a REAL worktree + same branch):
-scripts\new-worktree.ps1 -Slug funny-papers -EditModules MMM-DailyComics
+powershell -ExecutionPolicy Bypass -File scripts\new-worktree.ps1 -Slug funny-papers -EditModules MMM-DailyComics
 ```
 
 This creates `%USERPROFILE%\worktrees\<slug>` on branch `feat/<slug>`, copies
@@ -106,7 +112,7 @@ eyeball the actual mirror.
 2. From the primary checkout:
 
 ```powershell
-scripts\remove-worktree.ps1 -Slug <slug>
+powershell -ExecutionPolicy Bypass -File scripts\remove-worktree.ps1 -Slug <slug>
 ```
 
 It stops the dev server, refuses unmerged/uncommitted work (unless `-Force`),
@@ -125,4 +131,5 @@ Delete pushed branches yourself (`git push fork --delete feat/<slug>`).
 | `package-lock.json` modified after install | Local npm churn; scripts revert it at setup — recheck before committing |
 | Port already in use | Another worktree instance; pass `-Port` or let the start script auto-pick |
 | Worktree removal: permission denied | Session cwd or dev server inside the worktree — move out / stop server, then rerun |
+| "not digitally signed" running a script from `M:\` | Execution policy on network paths — invoke via `powershell -ExecutionPolicy Bypass -File ...` (per-invocation; do not loosen system policy) |
 | Holidays/new env var missing on mirror | Env var only added to a worktree copy — step 3 checklist |
