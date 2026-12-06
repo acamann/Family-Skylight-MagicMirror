@@ -324,3 +324,29 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE.md) file for details.
+
+---
+
+## Local Notes (Family Skylight dashboard)
+
+### Blank view after an upgrade: stale `CX3_Shared` submodule
+
+**Symptom:** After pulling a module upgrade, the calendar view is blank (nothing renders).
+
+**Cause:** The module loads its shared library with a dynamic import of `CX3_Shared/CX3_shared.js` (`MMM-CalendarExt3Journal.js`). That filename only exists from CX3_Shared **v1.2.3** onward. `git pull` updates the module repo and its submodule *gitlink*, but it does **not** update the submodule working tree. If `CX3_Shared` is left at an older tag (e.g. v1.2.0, which ships only `CX3_shared.mjs`), the import fails, the library never loads, and the module renders nothing.
+
+**Fix:**
+
+```sh
+cd M:\modules\MMM-CalendarExt3Journal
+git submodule update --init --recursive
+```
+
+**Verify:**
+
+```sh
+git submodule status
+# clean: 79f9a8c... CX3_Shared (v1.2.3)   -- no leading + or -
+```
+
+`CX3_shared.js` should now be present in `CX3_Shared\`. Restart MagicMirror afterward. To prevent this on future upgrades, use `git pull --recurse-submodules` or run the submodule update after every pull. `npm install` also initializes the submodule per the upstream README, but the explicit submodule update is the reliable fix.

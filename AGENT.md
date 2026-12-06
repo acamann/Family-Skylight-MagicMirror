@@ -26,7 +26,7 @@
 - **MMM-page-indicator**: Fixed to `top_right` as the sidebar dock for touch navigation; its `pages` count must match the MMM-pages page count (currently 5).
 
 ## Key Module References
-- `MMM-CalendarExt3Journal`: Rolling timeline schedule view (currently `days: 6`).
+- `MMM-CalendarExt3Journal`: Rolling timeline schedule view (currently `days: 6`). **After any upgrade (`git pull`), run `git submodule update --init --recursive` in the module folder.** It imports `CX3_Shared/CX3_shared.js`, which only exists in CX3_Shared v1.2.3+; a stale submodule (e.g. v1.2.0, which ships only `CX3_shared.mjs`) makes the whole view render blank. `git pull` updates the gitlink but not the submodule working tree. Verify with `git submodule status` (should have no leading `+`/`-`). The sibling `MMM-CalendarExt3` has the same CX3_Shared submodule and the same failure mode.
 - `MMM-CalendarExt3`: Calendar grid view (`mode: "week"`, `weeksInView: 4`, instanceId `fourWeekCalendar`).
 - `MMM-AnyLists`: Kids' todo lists — three AnyList lists (Daniel / Luke / Ben) side-by-side in `fullscreen_below`, under a configurable `header` ("To Do") whose right side holds a show/hide-checked toggle. Tapping an item toggles `checked` in AnyList (optimistic update, reconciled by websocket `lists-update`); checked items are **hidden by default** (revealed ones render struck-through) and the visibility choice persists in `localStorage`. One shared AnyList login lives in its `node_helper`; all AnyList operations are serialized through an `async` queue of concurrency 1. Own repo: `https://github.com/acamann/MMM-AnyLists.git`. PRD: `docs/MMM-AnyLists.md`.
 - `MMM-pages`: Background tab state manager.
