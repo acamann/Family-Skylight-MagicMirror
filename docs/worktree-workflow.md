@@ -71,7 +71,33 @@ page(s). Notes:
   submodules in edited modules; for symlinked modules the primary copy's
   submodule is already in place.
 
+### Mandatory checkpoint — stop and get user approval
+
+**Before merging back or tearing down, the agent must pause and confirm with
+the user.** Do not close the loop in the same turn that produced the fixed
+code. Present, in chat:
+
+- the local URL to open (`http://localhost:<port>` from step 2) and what to
+  look at (which page/view, what should look different),
+- a short summary of the changes on the branch (files/commits, any
+  limitations of local verification vs. the Pi), and
+- an explicit approval question (use the question tool where available):
+  *Approve merge-back* / *Request changes* / *Approve without visual check*.
+
+Then **end the turn and wait**. The user may approve after visually checking
+the local instance, or may approve on trust without looking — both are valid;
+what matters is the explicit pause. If they request changes, keep working in
+the worktree (re-verify, then checkpoint again). Only after approval may the
+agent proceed to step 3 (commit/merge), step 4 (deploy/restart), and step 5
+(teardown). Record the approval in the issue/PR comment when closing out.
+
+The one exception: changes with no visual surface at all (docs/scripts-only)
+may note "no visual check applicable" in the same checkpoint message — but
+still wait for the user's reply before merging back.
+
 ## 3. Commit, push, merge back
+
+*Only after the step-2 checkpoint approval.*
 
 In the worktree: stage explicit paths only (`git add <paths>` — never
 `git add -A`), revert any `package-lock.json` churn from local installs
