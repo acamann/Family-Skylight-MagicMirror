@@ -280,12 +280,16 @@ let config = {
         animationSpeed: 0,
         header: "The Funny Papers",
         columns: 2, // strip columns in the Funny Papers grid
-        updateInterval: 12 * 60 * 60 * 1000, // refresh every 12 hours
+        refreshAt: "06:00", // fetch every feed together once daily at 06:00 local
         feeds: [
-          { title: "FoxTrot", url: "${COMIC_FOXTROT}", showTitle: false },
           { title: "Calvin & Hobbes", url: "${COMIC_CALVIN_AND_HOBBES}" },
           { title: "Peanuts", url: "${COMIC_PEANUTS}" },
-          { title: "xkcd", url: "${COMIC_XKCD}" }
+          { title: "Garfield", url: "${COMIC_GARFIELD}" },
+          { title: "Zits", url: "${COMIC_ZITS}" },
+          { title: "The Family Circus", url: "${COMIC_FAMILY_CIRCUS}", halfWidth: true }, // taller/portrait; bottom row at half width
+          { title: "The Far Side", url: "${COMIC_FAR_SIDE}", halfWidth: true } // JSON feed; caption text under the strip
+          // { title: "xkcd", url: "${COMIC_XKCD}" } // commented out for now; restore in separate work
+          // FoxTrot removed until a daily feed is available (was Sundays-only)
         ],
         showTitle: true,
         showDate: false

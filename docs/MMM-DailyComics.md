@@ -3,8 +3,8 @@
 ## Overview
 
 `MMM-DailyComics` is a MagicMirror² module that displays **The Funny Papers**:
-the latest available daily comic strip from **any number of configured RSS
-feeds**, laid out like a newspaper comics page.
+the latest available daily comic strip from **any number of configured
+feeds (RSS 2.0 / Atom / JSON Feed)**, laid out like a newspaper comics page.
 
 Each feed renders as its own tile in a configurable multi-column CSS grid
 (`columns`, default 2). Every tile shows its own nameplate above its strip, and
@@ -38,8 +38,10 @@ feed HTML.
       Sunday strips) with no cropping or stretching.
 - [ ] Work with common comic-feed shapes: RSS 2.0 (`enclosure`,
       `media:content`, `media:thumbnail`, `<img>` inside `description` /
-      `content:encoded`) and Atom (`content` / `summary` containing `<img>`).
-- [ ] Refresh automatically every 12 hours by default.
+      `content:encoded`), Atom (`content` / `summary` containing `<img>`), and
+      JSON Feed v1 (`image` field, `<img>` in `content_html`; the full
+      `content_html` text becomes a caption rendered underneath the strip).
+- [ ] Fetch every feed together once daily at a fixed local time (`refreshAt`, default 06:00) — not on a rolling interval — so the page updates coherently once a day and never flips mid-day. (Issue: parent repo #10.)
 - [ ] Keep each feed's last good strip visible when its refresh fails, with a
       subtle per-tile stale indicator.
 - [ ] Match the dashboard's light, high-contrast styling.
@@ -66,7 +68,7 @@ feed HTML.
     animationSpeed: 0,
     header: "The Funny Papers",
     columns: 2, // NEW: number of strip columns, default 2
-    updateInterval: 12 * 60 * 60 * 1000,
+    refreshAt: "06:00", // daily fetch time, local (node_helper machine)
     feeds: [
       { title: "Peanuts", url: "${COMIC_PEANUTS}" },
       { title: "Another Comic", url: "${COMIC_ANOTHER}" }
@@ -89,8 +91,8 @@ COMIC_ANOTHER=https://example.com/another.rss
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `columns` | `2` | Number of strip columns. Must be a positive integer; invalid values (`0`, negative, non-numeric) fall back to `2`, fractional values are floored to at least `1`. Drives the grid via a CSS custom property. |
-| `feeds` | `[]` | **Any number** of `{ title?, url, showTitle? }` entries, each rendered as its own tile in config order. `title` overrides the feed's own title; `showTitle: false` hides that tile's nameplate. |
-| `updateInterval` | `12 * 60 * 60 * 1000` | Milliseconds between refreshes. |
+| `feeds` | `[]` | **Any number** of `{ title?, url, showTitle?, showOnlyToday?, halfWidth? }` entries, each rendered as its own tile in config order. `title` overrides the feed's own title; `showTitle: false` hides that tile's nameplate; `showOnlyToday: true` shows the strip only when it was published today (helper stamps `publishedToday` on each comic), otherwise a "No new … today" placeholder — e.g. for a Sundays-only strip; `halfWidth: true` renders the tile at half a normal tile's width (internally doubled grid units) — for taller/portrait strips. |
+| `refreshAt` | `"06:00"` | Local time of day (`"HH:MM"` 24-hour, on the `node_helper` machine) for the once-daily fetch of every feed. Invalid/missing values fall back to `"06:00"`. Replaces the former `updateInterval` (ms) option entirely — remove it from deployed configs. |
 | `header` | `""` (`"The Funny Papers"` in our deployed config) | Page header, rendered fixed above the scrolling strips. Empty hides it. |
 | `showTitle` | `true` | Show each strip's nameplate above its strip (per-feed `feeds[].showTitle` overrides this). |
 | `showDate` | `false` | Show the strip's publish date under its name. |
@@ -100,9 +102,9 @@ COMIC_ANOTHER=https://example.com/another.rss
 
 | # | Requirement |
 | --- | --- |
-| F1 | The helper fetches every configured feed on start and then every `updateInterval`. |
+| F1 | The helper fetches every configured feed on start (startup/catch-up), then once daily at the next local `refreshAt`. Feeds that publish less often than daily, or later than `refreshAt`, keep showing their latest strip until the next daily fetch. |
 | F2 | Parses RSS 2.0 and Atom per feed, and selects the newest item by `pubDate` / `updated` / `dc:date`, falling back to the first item. Always show the latest available strip - never blank a tile just because it is not from today. |
-| F3 | Extracts the strip image in preference order: `<enclosure type="image/*">` → `media:content` → `media:thumbnail` → first `<img src>` in `content:encoded` / `description` / Atom `content`. |
+| F3 | Extracts the strip image in preference order: `<enclosure type="image/*">` → `media:content` → `media:thumbnail` → first `<img src>` in `content:encoded` / `description` / Atom `content`. JSON Feed: item `image` → first `<img>` in `content_html` / `summary`, with the full `content_html` text (tags stripped, entities decoded) returned as `caption` for rendering underneath the strip. |
 | F4 | Resolves relative image URLs against the feed URL and accepts only `http:` / `https:`. |
 | F5 | Sends per-feed `COMIC_DATA { feedIndex, updatedAt, comic: { title, itemTitle, imageUrl, link, date } }` to the front end. |
 | F6 | On fetch/parse failure sends per-feed `COMIC_ERROR { feedIndex, message, comic }`, keeps that feed's last good comic visible (if any), and marks it stale. One feed's failure never blocks or blanks the others. |
@@ -119,7 +121,7 @@ COMIC_ANOTHER=https://example.com/another.rss
 | T1 | Uses Node 22 global `fetch` (no `node-fetch`), with a 15 s timeout, redirects allowed, and a descriptive `User-Agent`. |
 | T2 | Only runtime dependency: `fast-xml-parser` (no transitive dependencies). |
 | T3 | Socket notifications: `COMIC_INIT` → per feed `COMIC_DATA` / `COMIC_ERROR`, each carrying `feedIndex`. |
-| T4 | Self-rescheduling `setTimeout` (not `setInterval`), cleared in `stop()`. |
+| T4 | Self-rescheduling `setTimeout` (not `setInterval`) to the next local `refreshAt`, cleared in `stop()`. Next-occurrence math is pure local wall-clock (`schedule.js`), so DST 23 h/25 h days still fire at the configured time. |
 | T5 | Missing/invalid feed URLs surface as per-tile error states, not crashes. |
 | T6 | Keeps the last successful result **per feed** in memory across failed refreshes. |
 | T7 | `parseFeed.js` is unchanged; the existing parser test suite stays green. |
@@ -155,10 +157,12 @@ modules/MMM-DailyComics/          (own git repo, master)
 ├── MMM-DailyComics.js           # Module.register, per-feed DOM, socket handling
 ├── node_helper.js               # fetch all feeds, parse, per-feed cache, schedule
 ├── MMM-DailyComics.css          # panel, scroll area, grid, tile, arrows, states
+├── schedule.js                  # pure refreshAt parsing / next-occurrence math
 ├── package.json                 # fast-xml-parser
 ├── README.md                    # install, config, options
 └── test/
     ├── parseFeed.test.js        # node:test
+    ├── schedule.test.js         # node:test (refreshAt / next occurrence)
     └── fixtures/                # rss2-enclosure.xml, atom-content.xml, ...
 ```
 
@@ -191,15 +195,29 @@ modules/MMM-DailyComics/          (own git repo, master)
       refresh while scrolled down does not reset scroll to the top.
 - [ ] One bad feed leaves the others working; the bad tile keeps its last good
       strip (stale) or shows its error.
+- [ ] Deployed feeds (in order) are Calvin & Hobbes, Peanuts, Garfield,
+      Zits, then Family Circus and The Far Side in the bottom row at half
+      width (`halfWidth: true` — taller/portrait strips; Far Side is JSON
+      Feed with its `content_html` caption centered underneath). FoxTrot is
+      removed until a daily feed is available; xkcd is commented out of
+      `config/config.js` for now (restore in separate work).
+- [ ] A `showOnlyToday` feed shows its strip only on its publish date and a
+      "No new … today" placeholder on other days (generic option, exercised
+      by unit tests; not used by a deployed feed right now).
 - [ ] One feed's image 404 shows "Comic unavailable" in that tile only.
 - [ ] Feed URLs remain `${...}` placeholders in `config.js`.
-- [ ] `npm test` in the module passes.
+- [ ] Deployed config uses `refreshAt: "06:00"`; no `updateInterval` remains in config, defaults, or README (issue #10).
+- [ ] Startup fetches immediately; the following fetch is scheduled for the next local `refreshAt` and repeats daily in one round for all feeds.
+- [ ] `npm test` in the module passes (parser + scheduling suites).
 - [ ] Verified manually on the mirror (1 feed, several feeds, bad feed,
       `columns` 1/2/3, swipe + both arrows).
 
 ## Testing
 
 - Unit (`node:test` + fixtures): RSS 2.0 enclosure, Atom content `<img>`, CDATA
-  description, relative image URL, item without image, malformed XML.
+  description, relative image URL, item without image, malformed XML, JSON Feed
+  (`content_html` caption); plus
+  `schedule.js` next-occurrence cases (before/after/exactly-at, invalid values,
+  midnight, DST transition days).
 - Manual: several real feeds, wrong URL, unreachable image, columns values,
   scrolling and arrows, page switching.
