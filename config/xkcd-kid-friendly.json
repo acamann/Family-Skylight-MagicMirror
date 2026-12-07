@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-07T20:30:21.935Z",
+  "source": "https://github.com/acamann/xkcd-kid-friendly",
+  "count": 52,
+  "attribution": {
+    "creator": "Randall Munroe (xkcd.com)",
+    "license": "CC BY-NC 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "sourceUrl": "https://xkcd.com/license.html"
+  },
+  "rotation": {
+    "mode": "daily-by-local-date",
+    "note": "MMM-DailyComics archive mode picks comics[localDayNumber % count]; deterministic per calendar day, changes when the pool grows."
+  },
+  "comics": [
+    {
+      "num": 3,
+      "title": "Island (sketch)",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/island_color.jpg",
+      "sourceUrl": "https://xkcd.com/3/",
+      "alt": "Hello, island"
+    },
+    {
+      "num": 4,
+      "title": "Landscape (sketch)",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/landscape_cropped_(1).jpg",
+      "sourceUrl": "https://xkcd.com/4/",
+      "alt": "There's a river flowing through the ocean"
+    },
+    {
+      "num": 15,
+      "title": "Just Alerting You",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/just_alerting_you.jpg",
+      "sourceUrl": "https://xkcd.com/15/",
+      "alt": "Just thought you should know"
+    },
+    {
+      "num": 27,
+      "title": "Meat Cereals",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/meat_cereals.jpg",
+      "sourceUrl": "https://xkcd.com/27/",
+      "alt": "Disgusting"
+    },
+    {
+      "num": 34,
+      "title": "Flowers",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/flowers.jpg",
+      "sourceUrl": "https://xkcd.com/34/",
+      "alt": "This is actually pencil on paper, just inverted and colored"
+    },
+    {
+      "num": 35,
+      "title": "Sheep",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/sheep.jpg",
+      "sourceUrl": "https://xkcd.com/35/",
+      "alt": "I think it's the sheep zapping the cactus and not vice-versa"
+    },
+    {
+      "num": 40,
+      "title": "Light",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/light.jpg",
+      "sourceUrl": "https://xkcd.com/40/",
+      "alt": "Like a beacon"
+    },
+    {
+      "num": 43,
+      "title": "Red Spiders 2",
+      "date": "2006-01-01",
+      "imageUrl": "https://imgs.xkcd.com/comics/red_spiders_2.jpg",
+      "sourceUrl": "https://xkcd.com/43/",
+      "alt": "This was actually drawn years before Red Spiders"
+    },
+    {
+      "num": 59,
+      "title": "Graduation",
+      "date": "2006-02-03",
+      "imageUrl": "https://imgs.xkcd.com/comics/graduation.jpg",
+      "sourceUrl": "https://xkcd.com/59/",
+      "alt": "Opening dialogue by Scott"
+    },
+    {
+      "num": 73,
+      "title": "Zeppelin",
+      "date": "2006-03-08",
+      "imageUrl": "https://imgs.xkcd.com/comics/zeppelin.jpg",
+      "sourceUrl": "https://xkcd.com/73/",
+      "alt": "A tribute to Buttercup Festival"
+    },
+    {
+      "num": 77,
+      "title": "Bored with the Internet",
+      "date": "2006-03-17",
+      "imageUrl": "https://imgs.xkcd.com/comics/bored_with_the_internet.jpg",
+      "sourceUrl": "https://xkcd.com/77/",
+      "alt": "I used to do this all the time."
+    },
+    {
+      "num": 79,
+      "title": "Iambic Pentameter",
+      "date": "2006-03-22",
+      "imageUrl": "https://imgs.xkcd.com/comics/iambic_pentameter.jpg",
+      "sourceUrl": "https://xkcd.com/79/",
+      "alt": "Of course, you don't wanna limit yourself to the strict forms of the meter.  That could get pretty difficult."
+    },
+    {
+      "num": 115,
+      "title": "Meerkat",
+      "date": "2006-06-14",
+      "imageUrl": "https://imgs.xkcd.com/comics/meerkat.jpg",
+      "sourceUrl": "https://xkcd.com/115/",
+      "alt": "Gorilla, yes.  Adorable golden retriever, yes.  But it says nothing about meerkats."
+    },
+    {
+      "num": 135,
+      "title": "Substitute",
+      "date": "2006-07-31",
+      "imageUrl": "https://imgs.xkcd.com/comics/substitute.png",
+      "sourceUrl": "https://xkcd.com/135/",
+      "alt": "YOU THINK THIS IS FUNNY?"
+    },
+    {
+      "num": 140,
+      "title": "Delicious",
+      "date": "2006-08-11",
+      "imageUrl": "https://imgs.xkcd.com/comics/delicious.png",
+      "sourceUrl": "https://xkcd.com/140/",
+      "alt": "I'm currently in the I Have Cheese phase of this cycle."
+    },
+    {
+      "num": 148,
+      "title": "Mispronouncing",
+      "date": "2006-08-25",
+      "imageUrl": "https://imgs.xkcd.com/comics/mispronouncing.png",
+      "sourceUrl": "https://xkcd.com/148/",
+      "alt": "My pal Emad does this all the time.  'Hey man, which way to the airpart?'"
+    },
+    {
+      "num": 149,
+      "title": "Sandwich",
+      "date": "2006-08-28",
+      "imageUrl": "https://imgs.xkcd.com/comics/sandwich.png",
+      "sourceUrl": "https://xkcd.com/149/",
+      "alt": "Proper User Policy apparently means Simon Says."
+    },
+    {
+      "num": 152,
+      "title": "Hamster Ball",
+      "date": "2006-09-03",
+      "imageUrl": "https://imgs.xkcd.com/comics/hamster_ball.png",
+      "sourceUrl": "https://xkcd.com/152/",
+      "alt": "Reportedly, double-walled inflatable balls like this exist somewhere.  Now to find that place."
+    },
+    {
+      "num": 175,
+      "title": "Automatic Doors",
+      "date": "2006-10-25",
+      "imageUrl": "https://imgs.xkcd.com/comics/automatic_doors.png",
+      "sourceUrl": "https://xkcd.com/175/",
+      "alt": "I hope no automatic doors I know read this.  I would be so embarrassed."
+    },
+    {
+      "num": 183,
+      "title": "Snacktime Rules",
+      "date": "2006-11-13",
+      "imageUrl": "https://imgs.xkcd.com/comics/snacktime_rules.png",
+      "sourceUrl": "https://xkcd.com/183/",
+      "alt": "I am not making this rule up.  Although my mom wants you all to know it made perfect sense at the time."
+    },
+    {
+      "num": 185,
+      "title": "Wikifriends",
+      "date": "2006-11-17",
+      "imageUrl": "https://imgs.xkcd.com/comics/wikifriends.png",
+      "sourceUrl": "https://xkcd.com/185/",
+      "alt": "It's crazy how much my gut opinion of a movie/song is swayed by what other people say, regardless of how I felt coming out of the theater."
+    },
+    {
+      "num": 197,
+      "title": "Ninja Turtles",
+      "date": "2006-12-15",
+      "imageUrl": "https://imgs.xkcd.com/comics/ninja_turtles.png",
+      "sourceUrl": "https://xkcd.com/197/",
+      "alt": "The henchmen Bebop and Rocksteady have hijacked the musical genres for us just like the Lone Ranger hijacked the William Tell Overture for our parents."
+    },
+    {
+      "num": 209,
+      "title": "Kayak",
+      "date": "2007-01-12",
+      "imageUrl": "https://imgs.xkcd.com/comics/kayak.png",
+      "sourceUrl": "https://xkcd.com/209/",
+      "alt": "Man, there's future *everywhere*."
+    },
+    {
+      "num": 222,
+      "title": "Small Talk",
+      "date": "2007-02-12",
+      "imageUrl": "https://imgs.xkcd.com/comics/small_talk.png",
+      "sourceUrl": "https://xkcd.com/222/",
+      "alt": "But surely I owe you an accurate answer!"
+    },
+    {
+      "num": 226,
+      "title": "Swingset",
+      "date": "2007-02-21",
+      "imageUrl": "https://imgs.xkcd.com/comics/swingset.png",
+      "sourceUrl": "https://xkcd.com/226/",
+      "alt": "Someone bring me a pocket fan so I can drift around the yard."
+    },
+    {
+      "num": 231,
+      "title": "Cat Proximity",
+      "date": "2007-03-05",
+      "imageUrl": "https://imgs.xkcd.com/comics/cat_proximity.png",
+      "sourceUrl": "https://xkcd.com/231/",
+      "alt": "Yes you are!  And you're sitting there!  Hi, kitty!"
+    },
+    {
+      "num": 237,
+      "title": "Keyboards are Disgusting",
+      "date": "2007-03-19",
+      "imageUrl": "https://imgs.xkcd.com/comics/keyboards_are_disgusting.png",
+      "sourceUrl": "https://xkcd.com/237/",
+      "alt": "Alternate method: convince them to pretend it's an Etch-a-Sketch and try to erase it."
+    },
+    {
+      "num": 249,
+      "title": "Chess Photo",
+      "date": "2007-04-16",
+      "imageUrl": "https://imgs.xkcd.com/comics/chess_photo.png",
+      "sourceUrl": "https://xkcd.com/249/",
+      "alt": "We once tried playing blindfold chess on the Aerosmith ride at Disney World."
+    },
+    {
+      "num": 255,
+      "title": "Subjectivity",
+      "date": "2007-04-30",
+      "imageUrl": "https://imgs.xkcd.com/comics/subjectivity.png",
+      "sourceUrl": "https://xkcd.com/255/",
+      "alt": "Or maybe the slide is like Aslan, and gets taller as I do (except without the feeling of discomfort when I reach my teens and suddenly get the Christ stuff.)"
+    },
+    {
+      "num": 268,
+      "title": "Choices: Part 5",
+      "date": "2007-05-25",
+      "imageUrl": "https://imgs.xkcd.com/comics/choices_part_5.png",
+      "sourceUrl": "https://xkcd.com/268/",
+      "alt": "I wonder what percentage of not-obviously-busy people on the street would say yes to kite-flying with a stranger.  This looks like a job for Science!"
+    },
+    {
+      "num": 281,
+      "title": "Online Package Tracking",
+      "date": "2007-06-25",
+      "imageUrl": "https://imgs.xkcd.com/comics/online_package_tracking.png",
+      "sourceUrl": "https://xkcd.com/281/",
+      "alt": "I don't even *want* this package!  Why did I join the stinging insect of the month club, anyway?"
+    },
+    {
+      "num": 284,
+      "title": "Tape Measure",
+      "date": "2007-07-02",
+      "imageUrl": "https://imgs.xkcd.com/comics/tape_measure.png",
+      "sourceUrl": "https://xkcd.com/284/",
+      "alt": "This sequence was later reproduced in the International Tape-Extending Federation archives, retitled 'The Founding of the Sport'."
+    },
+    {
+      "num": 288,
+      "title": "Elevator",
+      "date": "2007-07-11",
+      "imageUrl": "https://imgs.xkcd.com/comics/elevator.jpg",
+      "sourceUrl": "https://xkcd.com/288/",
+      "alt": "Quick, try it with 'LOVE'."
+    },
+    {
+      "num": 302,
+      "title": "Names",
+      "date": "2007-08-13",
+      "imageUrl": "https://imgs.xkcd.com/comics/names.png",
+      "sourceUrl": "https://xkcd.com/302/",
+      "alt": "I'm always so happy that I successfully navigated the introduction that I completely forget to pay attention to the name the other person told me."
+    },
+    {
+      "num": 324,
+      "title": "Tapping",
+      "date": "2007-10-03",
+      "imageUrl": "https://imgs.xkcd.com/comics/tapping.png",
+      "sourceUrl": "https://xkcd.com/324/",
+      "alt": "Sometimes the best fun looks like boredom."
+    },
+    {
+      "num": 336,
+      "title": "Priorities",
+      "date": "2007-10-31",
+      "imageUrl": "https://imgs.xkcd.com/comics/priorities.png",
+      "sourceUrl": "https://xkcd.com/336/",
+      "alt": "You should start giving out 'E's so I can spell FACADE or DEFACED."
+    },
+    {
+      "num": 359,
+      "title": "Rock Band",
+      "date": "2007-12-19",
+      "imageUrl": "https://imgs.xkcd.com/comics/rock_band.png",
+      "sourceUrl": "https://xkcd.com/359/",
+      "alt": "I'm gonna have to add something to the strum bar so it makes a clicky sound like the old controllers.  I'm so used to the feedback; the silence throws me off."
+    },
+    {
+      "num": 363,
+      "title": "Reset",
+      "date": "2007-12-28",
+      "imageUrl": "https://imgs.xkcd.com/comics/reset.png",
+      "sourceUrl": "https://xkcd.com/363/",
+      "alt": "Clearance for this Sign: 11 Feet"
+    },
+    {
+      "num": 386,
+      "title": "Duty Calls",
+      "date": "2008-02-20",
+      "imageUrl": "https://imgs.xkcd.com/comics/duty_calls.png",
+      "sourceUrl": "https://xkcd.com/386/",
+      "alt": "What do you want me to do?  LEAVE?  Then they'll keep being wrong!"
+    },
+    {
+      "num": 407,
+      "title": "Cheap GPS",
+      "date": "2008-04-07",
+      "imageUrl": "https://imgs.xkcd.com/comics/cheap_gps.png",
+      "sourceUrl": "https://xkcd.com/407/",
+      "alt": "In lieu of mapping software, I once wrote a Perl program which, given a USB GPS receiver and a destination, printed 'LEFT' 'RIGHT' OR 'STRAIGHT' based on my heading."
+    },
+    {
+      "num": 626,
+      "title": "Newton and Leibniz",
+      "date": "2009-08-21",
+      "imageUrl": "https://imgs.xkcd.com/comics/newton_and_leibniz.png",
+      "sourceUrl": "https://xkcd.com/626/",
+      "alt": "YEEEEEEAAAAAAHHHHHH!"
+    },
+    {
+      "num": 1267,
+      "title": "Mess",
+      "date": "2013-09-20",
+      "imageUrl": "https://imgs.xkcd.com/comics/mess.png",
+      "sourceUrl": "https://xkcd.com/1267/",
+      "alt": "'Sorry, I left out my glass of water from last night.' OH GOD I APPARENTLY LIVE IN A GARBAGE PIT."
+    },
+    {
+      "num": 1472,
+      "title": "Geography",
+      "date": "2015-01-12",
+      "imageUrl": "https://imgs.xkcd.com/comics/geography.png",
+      "sourceUrl": "https://xkcd.com/1472/",
+      "alt": "The place I'd least like to live is the farm in the background of those diagrams showing how tornadoes form."
+    },
+    {
+      "num": 1516,
+      "title": "Win by Induction",
+      "date": "2015-04-24",
+      "imageUrl": "https://imgs.xkcd.com/comics/win_by_induction.png",
+      "sourceUrl": "https://xkcd.com/1516/",
+      "alt": "This would be bad enough, but every 30th or 40th pokéball has TWO of them inside."
+    },
+    {
+      "num": 1609,
+      "title": "Food Combinations",
+      "date": "2015-11-27",
+      "imageUrl": "https://imgs.xkcd.com/comics/food_combinations.png",
+      "sourceUrl": "https://xkcd.com/1609/",
+      "alt": "If anyone tries this on you, the best reply is a deadpan \"Oh yeah, that's a common potato chip flavor in Canada.\""
+    },
+    {
+      "num": 1765,
+      "title": "Baby Post",
+      "date": "2016-11-28",
+      "imageUrl": "https://imgs.xkcd.com/comics/baby_post.png",
+      "sourceUrl": "https://xkcd.com/1765/",
+      "alt": "[bzzzt] \"REMEMBER TO CHECK IN FOR YOUR FLIGHT TO LONDON.\" \"My wha-\" [bzzzt] \"YOUR UBER WILL ARRIVE IN FOUR MINUTES.\""
+    },
+    {
+      "num": 1829,
+      "title": "Geochronology",
+      "date": "2017-04-26",
+      "imageUrl": "https://imgs.xkcd.com/comics/geochronology.png",
+      "sourceUrl": "https://xkcd.com/1829/",
+      "alt": "'The mountains near here formed when the ... Newfoundland ... microplate collided with, uhh ... Labrador.' 'Ok, now you're definitely just naming dogs.' 'Wait, no, that's actually almost correct.'"
+    },
+    {
+      "num": 2236,
+      "title": "Is it Christmas?",
+      "date": "2019-12-02",
+      "imageUrl": "https://imgs.xkcd.com/comics/is_it_christmas.png",
+      "sourceUrl": "https://xkcd.com/2236/",
+      "alt": "We've tested it on 30 different days and it hasn't gotten one wrong yet."
+    },
+    {
+      "num": 2286,
+      "title": "6-Foot Zone",
+      "date": "2020-03-27",
+      "imageUrl": "https://imgs.xkcd.com/comics/6_foot_zone.png",
+      "sourceUrl": "https://xkcd.com/2286/",
+      "alt": "Technically now it's a 34-foot zone."
+    },
+    {
+      "num": 2809,
+      "title": "Moon",
+      "date": "2023-07-31",
+      "imageUrl": "https://imgs.xkcd.com/comics/moon.png",
+      "sourceUrl": "https://xkcd.com/2809/",
+      "alt": "I mean, it's pretty, but it doesn't really affect us beyond that. Except that half the nights aren't really dark, and once or twice a day it makes the oceans flood the coasts."
+    },
+    {
+      "num": 3164,
+      "title": "Metric Tip",
+      "date": "2025-11-05",
+      "imageUrl": "https://imgs.xkcd.com/comics/metric_tip.png",
+      "sourceUrl": "https://xkcd.com/3164/",
+      "alt": "The package weighs 7 kg 9 oz."
+    },
+    {
+      "num": 3284,
+      "title": "Geology Building",
+      "date": "2026-08-12",
+      "imageUrl": "https://imgs.xkcd.com/comics/geology_building.png",
+      "sourceUrl": "https://xkcd.com/3284/",
+      "alt": "The administration thinks it's weird, but the geologists say it looks normal."
+    }
+  ]
+}

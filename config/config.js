@@ -288,8 +288,11 @@ let config = {
           { title: "Zits", url: "${COMIC_ZITS}" },
           { title: "The Family Circus", url: "${COMIC_FAMILY_CIRCUS}", halfWidth: true }, // taller/portrait; bottom row at half width
           { title: "The Far Side", url: "${COMIC_FAR_SIDE}", halfWidth: true } // JSON feed; caption text under the strip
-          // { title: "xkcd", url: "${COMIC_XKCD}" } // commented out for now; restore in separate work
+          // xkcd: curated kid-friendly archive below (not the live feed)
           // FoxTrot removed until a daily feed is available (was Sundays-only)
+        ],
+        archives: [
+          { title: "xkcd", manifest: "config/xkcd-kid-friendly.json" } // daily-rotating curated pool; regenerate via export-archive in acamann/xkcd-kid-friendly
         ],
         showTitle: true,
         showDate: false
