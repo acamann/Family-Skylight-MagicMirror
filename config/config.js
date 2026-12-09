@@ -67,7 +67,8 @@ let config = {
           "updatenotification", // Must stay visible on every page
           "alert", // Alert notifications should not be hidden by page changes
           "MMM-updates-icon", // Yellow update icon pinned to the bottom of the nav dock
-          "MMM-Refresh", // Reload button; must stay on every page like the icons above
+          "MMM-GestureZone", // Invisible gesture zone at dock bottom; must stay on every page
+          "MMM-ParentMode", // Parent Mode calendar filtering + gesture wiring; no visible output
           "MMM-ScreenSleep" // Idle timer must keep running no matter which page is showing
         ]
       }
@@ -104,16 +105,36 @@ let config = {
 			}
 		},
 		// Registered after MMM-updates-icon so it renders last in the dock and
-		// takes the bottom-left corner. See modules/MMM-Refresh/MMM-Refresh.css.
+		// takes the bottom slot. Invisible; holds Parent Mode indicator.
+		//   tap + swipe-left        refresh (reload)
+		//   tap tap long-press      Parent Mode on
+		//   single tap (when on)    Parent Mode off
 		{
-			module: "MMM-Refresh",
+			module: "MMM-GestureZone",
 			position: "top_right",
 			config: {
 				animationSpeed: 0,
-				iconSize: 26, // glyph box in px, under the 51px page icons
-				opacity: 0.45, // at-rest glyph opacity — deliberately quiet
-				activeOpacity: 0.9, // while held, and during the pre-reload spin
-				reloadDelay: 400 // ms of tap feedback before the page reloads
+				windowMs: 800, // max gap between contacts in a sequence
+				longPressMs: 600,
+				swipeMinDistancePx: 40,
+				zoneHeightPx: 44,
+				reloadDelay: 0
+			}
+		},
+		{
+			module: "MMM-ParentMode",
+			position: "top_right", // renders nothing; must be `fixed` in MMM-pages
+			config: {
+				animationSpeed: 0,
+				// Calendar names hidden from everyone unless Parent Mode is on.
+				parentOnlyCalendars: [
+					"Sarah",
+					"Andy"
+				],
+				monthInstanceId: "fourWeekCalendar", // MMM-CalendarExt3 instanceId
+				// reloadGesture / parentModeOnGesture / parentModeOffGesture use MMM-GestureZone defaults
+				reloadDelay: 400, // ms of tap feedback before reload fires
+				indicatorFadeOutMs: 800
 			}
 		},
 		// {
@@ -129,11 +150,25 @@ let config = {
 				broadcastPastEvents: true, // include earlier-today events so the calendar view can fade them
         calendars: [
 
-          // Sarah
+          // Sarah (work calendar stays separate; Sarah Work stays visible)
           {
             name: "Sarah Work",
             url: "${CAL_SARAH_WORK_CALENDAR}",
             color: "#CE8A6A"
+          },
+
+          // Sarah (parent calendar)
+          {
+            name: "Sarah",
+            url: "${CAL_SARAH_CALENDAR}",
+            color: "#CE8A6A"
+          },
+
+          // Andy (parent calendar)
+          {
+            name: "Andy",
+            url: "${CAL_ANDY_CALENDAR}",
+            color: "#4285F4"
           },
 
           // Family
