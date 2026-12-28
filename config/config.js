@@ -59,7 +59,7 @@ let config = {
           ["MMM-CalendarExt3Journal"], // 4-Day Calendar View
           ["MMM-CalendarExt3"], // full month calendar
           ["MMM-AnyLists"], // kids' AnyList todo lists
-          ["MMM-MLBPlayoffs"], // live MLB playoffs bracket
+          ["MMM-MLBOffseason"], // Brewers offseason page (slideshow + news + fact) — MANUAL seasonal swap: for the postseason, point this entry back at MMM-MLBPlayoffs and flip the `disabled` flags on the two module entries below, then restart
           ["MMM-DailyComics"] // daily comic strip
         ],
         fixed: [
@@ -299,13 +299,46 @@ let config = {
       }
     },
     {
+      // Postseason bracket: disabled during the offseason in favor of
+      // MMM-MLBOffseason below. Manual seasonal swap (see MMM-pages
+      // entry above): re-enable this, disable MMM-MLBOffseason, and
+      // point page 3 back here when the postseason returns.
       module: "MMM-MLBPlayoffs",
+      disabled: true,
       position: "fullscreen_below",
       config: {
         animationSpeed: 0,
         season: 2026,
         updateInterval: 60 * 60 * 1000, // refresh hourly
         liveInterval: 15 * 60 * 1000 // every 15 min while a game is in progress
+      }
+    },
+    {
+      // Offseason page (issue #8): fun fact card over a pre-generated
+      // 2026 key-moments slideshow on the left (a random selection of
+      // slidesPerDay photos from the full-season pool each day,
+      // auto-advancing every 30 s, tap to advance/pause), and a
+      // single-article daily
+      // Brewers news digest on the right (fresh fetch each morning;
+      // the Brew Crew Ball Atom feed carries the full article text,
+      // the MLB feed headline-only — no AI summaries). Slides/facts
+      // live in the module's assets/ (regenerate with
+      // `npm run generate-slideshow` in the module repo).
+      // BREWERS_NEWS_FEED / BREWCREWBALL_RSS are public URLs in
+      // config/config.env (no credential), following the COMIC_* pattern.
+      module: "MMM-MLBOffseason",
+      position: "fullscreen_below",
+      config: {
+        animationSpeed: 0,
+        header: "Brewers Offseason",
+        subheader: "2026 World Series Champions",
+        feeds: [
+          {title: "Brewers News", url: "${BREWERS_NEWS_FEED}"},
+          {title: "Brew Crew Ball", url: "${BREWCREWBALL_RSS}"}
+        ],
+        refreshAt: "06:00", // daily news/rotation rollover
+        slideInterval: 30 * 1000, // slideshow auto-advance
+        slidesPerDay: 4 // random photos from the full-season pool, reselected daily
       }
     },
     {
