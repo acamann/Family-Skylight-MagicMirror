@@ -171,6 +171,10 @@ Module.register("calendar", {
 		if (notification === "FETCH_CALENDAR") {
 			this.sendSocketNotification(notification, { url: payload.url, id: this.identifier });
 		}
+
+		if (notification === "CALENDAR_EVENTS_REQUEST") {
+			this.broadcastEvents();
+		}
 	},
 
 	// Override socket notification handler.
