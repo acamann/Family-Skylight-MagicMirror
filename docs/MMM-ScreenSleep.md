@@ -47,6 +47,8 @@ Module lives in its own repo: `modules/MMM-ScreenSleep`.
   position: "fullscreen_above",
   config: {
     dayIdleTimeout: 2 * 60 * 60 * 1000,
+    screensaverIdleTimeout: 0, // 0 disables the screensaver state (see Behaviour)
+    stateChangedNotification: "MMM_SCREENSLEEP_STATE_CHANGED", // "" disables broadcasts
     nightIdleTimeout: 5 * 60 * 1000,
     nightStart: "22:00",
     nightEnd: "06:00",
@@ -71,11 +73,40 @@ No secrets, so nothing in `config/config.env`. It is in `updatenotification`'s
 Re-evaluated on **every tick**, not fixed at bedtime. A mirror left untouched at
 21:59 blanks at 22:04 rather than sitting until 23:59.
 
+### Screensaver state (optional, daytime only)
+
+With `screensaverIdleTimeout > 0`, daytime idle first enters a `screensaver`
+state with the panel still powered, so a display module can take over
+(the household uses MMM-iCloudFrame, a picture frame; parent issue #12):
+
+- Day idle ≥ `screensaverIdleTimeout` → `screensaver`; day idle ≥
+  `dayIdleTimeout` → power off (the long timeout always wins). The
+  `showScreensaverNotification` broadcast (deployed: MMM-ParentMode's
+  5-tap dock gesture) enters `screensaver` immediately, reason `manual`;
+  no-op while off, already showing, or screensaver disabled. Activity
+  within `screensaverManualGraceMs` (750 ms) of a manual entry only
+  resets the idle clock — the triggering tap's synthetic compatibility
+  `mousedown` must not dismiss the frame it just summoned.
+- Nightfall powers off from `screensaver` within one tick of the night
+  timeout — the screensaver never stays lit overnight.
+- Any touch/key in `screensaver` dismisses back to `awake` and resets the
+  idle clock (the synthetic duplicate event is idempotent, as with wake).
+- Every transition broadcasts `stateChangedNotification` (default
+  `MMM_SCREENSLEEP_STATE_CHANGED`) with
+  `{state, previous, source, reason, isNight, changedAt}`, re-asserted on
+  `ALL_MODULES_STARTED`/`DOM_OBJECTS_CREATED`/`MODULE_DOM_CREATED` so
+  late-starting modules sync (`previous === state` marks a re-assert).
+- `0` (default) preserves the historic behaviour exactly; no socket
+  notification is sent for screensaver entry/exit (panel never blanks).
+
+Deployed household config: screensaver after 10 min by day, full power-off
+after 8 h by day, night timeout unchanged at 5 min.
+
 ### Wake sources
 
 | Source | Behaviour |
 | --- | --- |
-| Touch / click / key | Wakes the panel if off; otherwise just resets the idle timer. |
+| Touch / click / key | Wakes the panel if off; dismisses the screensaver if showing; otherwise just resets the idle timer. |
 | `wakeAt` schedule | Fires only while the panel is off, and only on a `wakeAt` that falls **after** it went to sleep. |
 
 A scheduled wake is checked *before* the idle timeout while off. Without that

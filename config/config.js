@@ -69,7 +69,8 @@ let config = {
           "MMM-updates-icon", // Yellow update icon pinned to the bottom of the nav dock
           "MMM-GestureZone", // Invisible gesture zone at dock bottom; must stay on every page
           "MMM-ParentMode", // Parent Mode calendar filtering + gesture wiring; no visible output
-          "MMM-ScreenSleep" // Idle timer must keep running no matter which page is showing
+          "MMM-ScreenSleep", // Idle timer must keep running no matter which page is showing
+          "MMM-iCloudFrame" // Picture-frame screensaver overlay; must survive page changes like ScreenSleep
         ]
       }
     },
@@ -90,9 +91,10 @@ let config = {
 			position: "top_bar",
 			config: {
 				// Core repo check fails on our fork (local 'main' vs upstream 'master' -> no origin/main)
-				// MMM-ScreenSleep's own git remote is a private repo; pm2 has no
-				// credentials, so `git fetch --dry-run` prompts and fails.
-				ignoreModules: ["MagicMirror", "MMM-ScreenSleep"],
+				// MMM-ScreenSleep's and MMM-iCloudFrame's own git remotes are
+				// private repos; pm2 has no credentials, so `git fetch
+				// --dry-run` prompts and fails.
+				ignoreModules: ["MagicMirror", "MMM-ScreenSleep", "MMM-iCloudFrame"],
 				// Broadcast the UPDATES notification that MMM-updates-icon listens for
 				sendUpdatesNotifications: true
 			}
@@ -132,7 +134,7 @@ let config = {
 					"Andy"
 				],
 				monthInstanceId: "fourWeekCalendar", // MMM-CalendarExt3 instanceId
-				// reloadGesture / parentModeOnGesture / parentModeOffGesture use MMM-GestureZone defaults
+				// reloadGesture / parentModeOnGesture / parentModeOffGesture / screensaverGesture (5 taps -> frame) use defaults
 				reloadDelay: 400, // ms of tap feedback before reload fires
 				indicatorFadeOutMs: 800
 			}
@@ -367,13 +369,17 @@ let config = {
       }
     },
     {
-      // Blank the display when nobody has touched the mirror. Must stay 'fixed'
-      // in MMM-pages above, or page changes would stop the idle timer.
+      // Idle state machine: day idle -> screensaver (MMM-iCloudFrame, panel
+      // stays on) after screensaverIdleTimeout, full power-off after
+      // dayIdleTimeout; overnight powers off after the short night timeout.
+      // Must stay 'fixed' in MMM-pages above, or page changes would stop the
+      // idle timer.
       module: "MMM-ScreenSleep",
       position: "fullscreen_above",
       config: {
-        dayIdleTimeout: 2 * 60 * 60 * 1000, // 2 hours of no touch
-        nightIdleTimeout: 5 * 60 * 1000, // 5 minutes overnight
+        screensaverIdleTimeout: 10 * 60 * 1000, // picture frame after 10 minutes idle by day
+        dayIdleTimeout: 8 * 60 * 60 * 1000, // full power-off after 8 hours untouched by day
+        nightIdleTimeout: 5 * 60 * 1000, // 5 minutes overnight (unchanged)
         nightStart: "22:00", // quiet window opens
         nightEnd: "06:00", // quiet window closes
         wakeAt: "06:45", // always back on by the time the day starts
@@ -382,6 +388,24 @@ let config = {
         // has no hardware access, so xset/DPMS can never blank this panel.
         wlrOutput: "HDMI-A-1", // name as `wlr-randr` reports it
         waylandDisplay: "wayland-0"
+      }
+    },
+    {
+      // iCloud Favorites picture-frame screensaver. Shows only while
+      // MMM-ScreenSleep broadcasts its "screensaver" state (10 min day idle);
+      // any touch dismisses it back to the dashboard. Photos are fetched on
+      // demand by a Python helper (pyicloud) — see docs/MMM-iCloudFrame.md.
+      // Must stay 'fixed' in MMM-pages above, or page changes would hide it.
+      module: "MMM-iCloudFrame",
+      position: "fullscreen_above",
+      config: {
+        slideInterval: 90 * 1000,
+        album: "Favorites",
+        user: "${ICLOUD_USER}",
+        password: "${ICLOUD_PASSWORD}",
+        keepLastFiles: 24, // rolling fetched photos cycled during outages
+        catalogueRefreshHours: 168, // weekly catalogue rebuild (rare unfavorites)
+        authFixHint: "On a computer: ssh mirrorpi, then cd ~/MagicMirror/modules/MMM-iCloudFrame && ./scripts/login.sh, then enter the code shown on a family Apple device."
       }
     },
 		// {
