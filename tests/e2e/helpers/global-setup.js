@@ -93,11 +93,16 @@ exports.startApplication = async (configFilename) => {
 
 	// Clear Node's require cache for config and app files to prevent stale configs and middlewares
 	Object.keys(require.cache).forEach((key) => {
+		// Require-cache keys use OS separators; normalize so the patterns
+		// below also match on Windows, where "\\tests\\configs\\..." would
+		// otherwise survive and serve the previous test's config file
+		// (js/app.js snapshots MM_CONFIG_FILE at module load time).
+		const normalizedKey = key.replaceAll("\\", "/");
 		if (
-			key.includes("/tests/configs/")
-			|| key.includes("/config/config")
-			|| key.includes("/js/app.js")
-			|| key.includes("/js/server.js")
+			normalizedKey.includes("/tests/configs/")
+			|| normalizedKey.includes("/config/config")
+			|| normalizedKey.includes("/js/app.js")
+			|| normalizedKey.includes("/js/server.js")
 		) {
 			delete require.cache[key];
 		}
