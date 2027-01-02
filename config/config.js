@@ -403,7 +403,7 @@ let config = {
         album: "Favorites",
         user: "${ICLOUD_USER}",
         password: "${ICLOUD_PASSWORD}",
-        keepLastFiles: 24, // rolling fetched photos cycled during outages
+        keepLastFiles: 1, // only the last fetched photo is kept: a dead helper shows one stuck photo instead of silently cycling recent ones
         catalogueRefreshHours: 168, // weekly catalogue rebuild (rare unfavorites)
         authFixHint: "On a computer: ssh mirrorpi, then cd ~/MagicMirror/modules/MMM-iCloudFrame && ./scripts/login.sh, then enter the code shown on a family Apple device."
       }

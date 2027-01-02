@@ -23,7 +23,8 @@ Module lives in its own repo: `modules/MMM-iCloudFrame` (private,
   photo, centered in a mat, aspect ratio preserved (no crop/stretch).
 - Rotate on a dwell interval (deployed 90 s), preloading the next photo so
   advances never flash blank; shuffle-bag order (no repeat until the pool
-  cycles).
+  cycles — the shown-this-cycle set is journaled to disk, so a helper
+  restart resumes the bag instead of reshuffling shown photos back in).
 - Fetch photos **on demand** — never bulk-sync the library. Trial
   measurements on the household account: >6,900 Favorites, >20 GB at
   originals / >6.6 GB medium-only vs ~5.3 GB free on the Pi, so bulk sync
@@ -32,8 +33,8 @@ Module lives in its own repo: `modules/MMM-iCloudFrame` (private,
   dock (pages never change underneath; ScreenSleep's capture listener
   handles the tap, the overlay suppresses the synthetic follow-on click).
 - On expired iCloud sign-in (~2-month sessions), show a **subtle pill**
-  alongside the picture with the concrete fix steps, keep cycling the
-  last fetched photos, and recover automatically once renewed.
+  alongside the picture with the concrete fix steps, keep showing the
+  last fetched photo, and recover automatically once renewed.
 
 ## Non-goals
 
@@ -54,7 +55,7 @@ Module lives in its own repo: `modules/MMM-iCloudFrame` (private,
     album: "Favorites",
     user: "${ICLOUD_USER}",
     password: "${ICLOUD_PASSWORD}",
-    keepLastFiles: 24,
+    keepLastFiles: 1,
     catalogueRefreshHours: 168,
     authFixHint: "On a computer: ssh mirrorpi, then cd ~/MagicMirror/modules/MMM-iCloudFrame && ./scripts/login.sh, then enter the code shown on a family Apple device."
   }
@@ -82,7 +83,12 @@ album). Enumeration takes ~29 photos/s (~4.5 min for the household's
 (deployed weekly — un-favoriting is rare, so a newly favorited photo may
 take up to a week to appear, and an un-favorited one may linger that long;
 accepted trade-off). The catalogue (ids + count) is also written to
-`tmp/catalogue.json` for diagnostics.
+`tmp/catalogue.json` for diagnostics. On each rebuild the helper replays
+`tmp/fetch-history.jsonl` (one `{id}` line per successful fetch, truncated
+when a shuffle cycle completes) and pending = catalogue minus
+already-shown, so restarts, the weekly refresh, and pm2/watcher restarts do
+not bring shown photos back early; newly favorited photos join pending and
+un-favorited ones drop out.
 
 ### Fetch (on demand, preloaded)
 
@@ -95,11 +101,34 @@ frame up; with no frame yet, a small in-mat message explains the state
 
 ### Rolling fallback
 
-While the helper builds its catalogue or after a failure, `node_helper`
-serves the rolling folder round-robin itself. This covers catalogue
-rebuilds, API outages, and expired sessions (cycling the last 24 fetched
-photos) without any Python involvement — and keeps the frame alive while
-the amber pill explains the fix.
+While the helper builds its catalogue or a fetch fails, `node_helper`
+serves the rolling folder itself. Only the last fetched file is retained
+by default (`keepLastFiles: 1`, deployed and module default): an outage
+then shows one stuck photo — deliberately. Retaining the last 24 (the
+original default) let a latched helper error masquerade as a plausible
+slideshow of recent photos for days (parent issue #16); one stuck frame
+makes a dead helper obvious at a glance, and the logs/history below say
+exactly when it started. From the `error` and `auth_failed` states
+`node_helper` still asks the helper on every advance (Python rate-limits
+auth retries to 60 s), and a fetch failure followed by a successful
+reconnect leaves the helper state `ok`, so a transient network failure
+costs at most one fallback frame and then recovers — no state latches.
+
+### Display history (knowability)
+
+Which photos have actually been on screen is now answerable:
+
+- The Python helper logs every successful fetch (`fetched <file>
+  (<asset_id>)`, forwarded to pm2) and journals the asset id to
+  `tmp/fetch-history.jsonl` (also the shuffle-bag persistence above).
+- `node_helper` logs every photo it serves, tagged `via helper` or
+  `via rolling`.
+- The front-end confirms each photo it actually swaps in with a
+  `DISPLAYED` socket notification; `node_helper` logs it and appends
+  `{ts, path, asset_id, source, status}` to `tmp/display-history.jsonl`.
+
+All three live in pm2 logs / the module `tmp/` folder (gitignored,
+Pi-local) — never committed.
 
 ### Auth failure indication + recovery
 
