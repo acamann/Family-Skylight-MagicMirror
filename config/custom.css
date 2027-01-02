@@ -79,6 +79,19 @@ html, body {
   pointer-events: none !important;
 }
 
+/* Module wrappers in that region must stay click-through too. Core CSS
+   gives every non-hidden `.module` `pointer-events: auto`, and a module
+   stylesheet that styles its (hidden) inner root via a bare
+   `.MMM-<name>` selector also matches this wrapper — MMM-iCloudFrame did
+   exactly that, turning its wrapper into a full-viewport tap swallower
+   while the frame was inactive. An above-region module that needs taps
+   (the active picture frame) re-enables them on a scoped inner root only
+   (e.g. `.module.MMM-iCloudFrame .MMM-iCloudFrame`), never on the wrapper.
+   Guarded by tests/e2e/family_shell_spec.js. */
+.region.fullscreen.above .module {
+  pointer-events: none !important;
+}
+
 .region.fullscreen.below .container,
 .region.fullscreen.below .module,
 .region.fullscreen.below .module-content {
